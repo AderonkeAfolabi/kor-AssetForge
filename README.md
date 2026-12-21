@@ -42,7 +42,7 @@ kor-AssetForge enables fractional ownership of real-world assets like real estat
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/kor-AssetForge.git
+git clone https://github.com/parkerwinner/kor-AssetForge.git
 cd kor-AssetForge
 
 # Run setup script

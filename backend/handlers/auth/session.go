@@ -7,8 +7,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"github.com/yourusername/kor-assetforge/apperrors"
-	"github.com/yourusername/kor-assetforge/models"
+	"github.com/parkerwinner/kor-AssetForge/apperrors"
+	"github.com/parkerwinner/kor-AssetForge/models"
 )
 
 // SessionHandler handles device session management endpoints.

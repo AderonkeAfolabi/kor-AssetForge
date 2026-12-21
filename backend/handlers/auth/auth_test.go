@@ -18,7 +18,7 @@ import (
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 
-	"github.com/yourusername/kor-assetforge/models"
+	"github.com/parkerwinner/kor-AssetForge/models"
 )
 
 func openTestDB(t *testing.T) *gorm.DB {

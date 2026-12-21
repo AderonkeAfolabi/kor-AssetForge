@@ -10,7 +10,7 @@ import (
 	protocol "github.com/stellar/go/protocols/rpc"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/yourusername/kor-assetforge/tests/mocks"
+	"github.com/parkerwinner/kor-AssetForge/tests/mocks"
 )
 
 // TestMockStellarClient_OfflineExecution verifies that Stellar operations execute offline without Horizon.

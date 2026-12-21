@@ -9,10 +9,10 @@ import (
 	"time"
 
 	"github.com/joho/godotenv"
-	"github.com/yourusername/kor-assetforge/config"
-	"github.com/yourusername/kor-assetforge/models"
-	"github.com/yourusername/kor-assetforge/services/cache"
-	"github.com/yourusername/kor-assetforge/utils"
+	"github.com/parkerwinner/kor-AssetForge/config"
+	"github.com/parkerwinner/kor-AssetForge/models"
+	"github.com/parkerwinner/kor-AssetForge/services/cache"
+	"github.com/parkerwinner/kor-AssetForge/utils"
 	"gorm.io/gorm"
 )
 

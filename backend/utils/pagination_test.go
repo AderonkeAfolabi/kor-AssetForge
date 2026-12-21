@@ -3,7 +3,7 @@ package utils
 import (
 	"testing"
 
-	"github.com/yourusername/kor-assetforge/constants"
+	"github.com/parkerwinner/kor-AssetForge/constants"
 )
 
 func TestClampPageSize(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"github.com/yourusername/kor-assetforge/models"
+	"github.com/parkerwinner/kor-AssetForge/models"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )

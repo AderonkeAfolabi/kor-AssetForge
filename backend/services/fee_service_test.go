@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/yourusername/kor-assetforge/models"
+	"github.com/parkerwinner/kor-AssetForge/models"
 )
 
 func TestParseVolumeTiers(t *testing.T) {

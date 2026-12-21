@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/yourusername/kor-assetforge/models"
+	"github.com/parkerwinner/kor-AssetForge/models"
 	"gorm.io/gorm"
 )
 

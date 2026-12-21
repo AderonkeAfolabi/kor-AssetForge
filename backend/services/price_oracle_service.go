@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	metrics "github.com/yourusername/kor-assetforge/metrics"
+	metrics "github.com/parkerwinner/kor-AssetForge/metrics"
 )
 
 type PriceProvider string

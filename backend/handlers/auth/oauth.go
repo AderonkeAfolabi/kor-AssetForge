@@ -9,9 +9,9 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"github.com/yourusername/kor-assetforge/apperrors"
-	"github.com/yourusername/kor-assetforge/models"
-	"github.com/yourusername/kor-assetforge/services"
+	"github.com/parkerwinner/kor-AssetForge/apperrors"
+	"github.com/parkerwinner/kor-AssetForge/models"
+	"github.com/parkerwinner/kor-AssetForge/services"
 )
 
 // OAuthHandler handles social login: starting a provider auth flow, handling

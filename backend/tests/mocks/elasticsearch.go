@@ -10,7 +10,7 @@ import (
 	"sync"
 
 	"github.com/elastic/go-elasticsearch/v8"
-	"github.com/yourusername/kor-assetforge/models"
+	"github.com/parkerwinner/kor-AssetForge/models"
 )
 
 // MockESTransport intercepts HTTP calls to Elasticsearch and provides in-memory mock responses.

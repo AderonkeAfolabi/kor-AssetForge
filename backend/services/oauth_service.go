@@ -9,7 +9,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/yourusername/kor-assetforge/models"
+	"github.com/parkerwinner/kor-AssetForge/models"
 )
 
 // OAuthUserInfo is the normalized profile returned by every supported provider.

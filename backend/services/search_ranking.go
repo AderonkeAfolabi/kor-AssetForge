@@ -6,8 +6,8 @@ import (
 	"hash/fnv"
 	"sort"
 
-	searchconfig "github.com/yourusername/kor-assetforge/config"
-	"github.com/yourusername/kor-assetforge/models"
+	searchconfig "github.com/parkerwinner/kor-AssetForge/config"
+	"github.com/parkerwinner/kor-AssetForge/models"
 	"gorm.io/gorm"
 )
 

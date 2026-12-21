@@ -9,7 +9,7 @@ import (
 	"github.com/gin-gonic/gin/binding"
 	validatorpkg "github.com/go-playground/validator/v10"
 	"github.com/stellar/go/keypair"
-	"github.com/yourusername/kor-assetforge/utils"
+	"github.com/parkerwinner/kor-AssetForge/utils"
 )
 
 var validate *validatorpkg.Validate

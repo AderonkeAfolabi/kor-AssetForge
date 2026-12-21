@@ -13,13 +13,13 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
-	"github.com/yourusername/kor-assetforge/apperrors"
-	"github.com/yourusername/kor-assetforge/config"
-	"github.com/yourusername/kor-assetforge/middleware"
-	"github.com/yourusername/kor-assetforge/models"
-	"github.com/yourusername/kor-assetforge/services"
-	"github.com/yourusername/kor-assetforge/utils"
-	"github.com/yourusername/kor-assetforge/validator"
+	"github.com/parkerwinner/kor-AssetForge/apperrors"
+	"github.com/parkerwinner/kor-AssetForge/config"
+	"github.com/parkerwinner/kor-AssetForge/middleware"
+	"github.com/parkerwinner/kor-AssetForge/models"
+	"github.com/parkerwinner/kor-AssetForge/services"
+	"github.com/parkerwinner/kor-AssetForge/utils"
+	"github.com/parkerwinner/kor-AssetForge/validator"
 	"gorm.io/gorm"
 )
 

@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/yourusername/kor-assetforge/config"
-	"github.com/yourusername/kor-assetforge/utils"
+	"github.com/parkerwinner/kor-AssetForge/config"
+	"github.com/parkerwinner/kor-AssetForge/utils"
 )
 
 var allowedTypes = config.AllowedMIMETypes

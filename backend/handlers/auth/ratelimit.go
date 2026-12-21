@@ -7,7 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"golang.org/x/time/rate"
 
-	"github.com/yourusername/kor-assetforge/apperrors"
+	"github.com/parkerwinner/kor-AssetForge/apperrors"
 )
 
 // AuthRateLimiter manages per-IP rate limiters for auth endpoints

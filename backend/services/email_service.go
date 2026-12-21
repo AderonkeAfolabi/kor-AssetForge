@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/yourusername/kor-assetforge/config"
+	"github.com/parkerwinner/kor-AssetForge/config"
 )
 
 type EmailProvider = config.EmailProvider

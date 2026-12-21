@@ -11,9 +11,9 @@ import (
 	"time"
 
 	"github.com/elastic/go-elasticsearch/v8"
-	searchconfig "github.com/yourusername/kor-assetforge/config"
-	searchmetrics "github.com/yourusername/kor-assetforge/metrics"
-	"github.com/yourusername/kor-assetforge/models"
+	searchconfig "github.com/parkerwinner/kor-AssetForge/config"
+	searchmetrics "github.com/parkerwinner/kor-AssetForge/metrics"
+	"github.com/parkerwinner/kor-AssetForge/models"
 	"gorm.io/gorm"
 )
 

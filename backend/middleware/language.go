@@ -6,7 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/yourusername/kor-assetforge/i18n"
+	"github.com/parkerwinner/kor-AssetForge/i18n"
 )
 
 // LanguageContextKey is the gin context key the resolved language is stored under.

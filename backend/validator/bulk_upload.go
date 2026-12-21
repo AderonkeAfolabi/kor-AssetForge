@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/yourusername/kor-assetforge/services"
+	"github.com/parkerwinner/kor-AssetForge/services"
 )
 
 // AllowedImportExtensions lists the file extensions accepted for bulk upload.

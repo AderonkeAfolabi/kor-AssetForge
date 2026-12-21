@@ -1,6 +1,6 @@
 package handlers
 
-import "github.com/yourusername/kor-assetforge/constants"
+import "github.com/parkerwinner/kor-AssetForge/constants"
 
 // clampPageLimit bounds a caller-supplied page size to the global maximum
 // defined in constants.MAX_PAGE_SIZE. It is a defence-in-depth guard used by

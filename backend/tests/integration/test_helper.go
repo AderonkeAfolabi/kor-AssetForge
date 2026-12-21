@@ -26,8 +26,8 @@ import (
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 
-	"github.com/yourusername/kor-assetforge/models"
-	"github.com/yourusername/kor-assetforge/router"
+	"github.com/parkerwinner/kor-AssetForge/models"
+	"github.com/parkerwinner/kor-AssetForge/router"
 )
 
 // TestSetup provides test environment setup and utilities
