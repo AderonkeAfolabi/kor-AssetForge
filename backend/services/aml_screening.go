@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/yourusername/kor-assetforge/config"
+	"github.com/parkerwinner/kor-AssetForge/config"
 )
 
 // AMLScreeningProvider is the interface for an automated sanctions/PEP/

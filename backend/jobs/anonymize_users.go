@@ -3,7 +3,7 @@ package jobs
 import (
 	"context"
 
-	"github.com/yourusername/kor-assetforge/services"
+	"github.com/parkerwinner/kor-AssetForge/services"
 	"gorm.io/gorm"
 )
 

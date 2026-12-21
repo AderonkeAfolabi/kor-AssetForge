@@ -12,8 +12,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/yourusername/kor-assetforge/models"
-	"github.com/yourusername/kor-assetforge/services"
+	"github.com/parkerwinner/kor-AssetForge/models"
+	"github.com/parkerwinner/kor-AssetForge/services"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

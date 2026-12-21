@@ -48,3 +48,11 @@ comparison primitive. They avoid flaky wall-clock timing assertions.
 Bind values with SQL placeholders, including filters and date granularity.
 See [Development](DEVELOPMENT.md) for examples, the SQL review checklist, and the
 Semgrep check used by CI.
+
+## CORS configuration
+
+`FRONTEND_URL` defines the comma-separated list of trusted frontend origins
+allowed to make credentialed cross-origin requests (`Access-Control-Allow-Credentials: true`).
+Wildcard `*` origins are rejected. In non-release builds without `FRONTEND_URL`,
+`http://localhost:3000` is allowed by default; in production (`GIN_MODE=release`),
+set `FRONTEND_URL` explicitly to your deployed frontend origin.

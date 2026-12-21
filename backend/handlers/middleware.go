@@ -11,9 +11,9 @@ import (
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 
-	"github.com/yourusername/kor-assetforge/apperrors"
-	"github.com/yourusername/kor-assetforge/i18n"
-	"github.com/yourusername/kor-assetforge/middleware"
+	"github.com/parkerwinner/kor-AssetForge/apperrors"
+	"github.com/parkerwinner/kor-AssetForge/i18n"
+	"github.com/parkerwinner/kor-AssetForge/middleware"
 )
 
 // errorCodeTranslationKeys maps apperrors error codes to i18n keys so error

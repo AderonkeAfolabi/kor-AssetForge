@@ -10,9 +10,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
-	"github.com/yourusername/kor-assetforge/apperrors"
-	"github.com/yourusername/kor-assetforge/config"
-	"github.com/yourusername/kor-assetforge/constants"
+	"github.com/parkerwinner/kor-AssetForge/apperrors"
+	"github.com/parkerwinner/kor-AssetForge/config"
+	"github.com/parkerwinner/kor-AssetForge/constants"
 )
 
 func setupBatchValidatorRouter() *gin.Engine {

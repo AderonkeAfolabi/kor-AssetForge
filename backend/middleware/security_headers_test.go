@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	"github.com/yourusername/kor-assetforge/config"
+	"github.com/parkerwinner/kor-AssetForge/config"
 )
 
 func TestSecurityHeaders(t *testing.T) {

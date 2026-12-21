@@ -9,9 +9,9 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/yourusername/kor-assetforge/config"
-	"github.com/yourusername/kor-assetforge/middleware"
-	"github.com/yourusername/kor-assetforge/utils"
+	"github.com/parkerwinner/kor-AssetForge/config"
+	"github.com/parkerwinner/kor-AssetForge/middleware"
+	"github.com/parkerwinner/kor-AssetForge/utils"
 	"go.uber.org/zap"
 )
 

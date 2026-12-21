@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/redis/go-redis/v9"
-	"github.com/yourusername/kor-assetforge/utils"
+	"github.com/parkerwinner/kor-AssetForge/utils"
 	"gorm.io/gorm"
 )
 
@@ -23,11 +23,12 @@ const (
 )
 
 type DependencyCheckResult struct {
-	Name      string           `json:"name"`
-	Status    DependencyStatus `json:"status"`
-	Message   string           `json:"message,omitempty"`
-	LatencyMS int64            `json:"latency_ms"`
-	CheckedAt time.Time        `json:"checked_at"`
+	Name      string                 `json:"name"`
+	Status    DependencyStatus       `json:"status"`
+	Message   string                 `json:"message,omitempty"`
+	LatencyMS int64                  `json:"latency_ms"`
+	CheckedAt time.Time              `json:"checked_at"`
+	Details   map[string]interface{} `json:"details,omitempty"`
 }
 
 type OverallHealthStatus string
@@ -134,7 +135,16 @@ func (h *HealthChecker) checkDatabase(ctx context.Context) DependencyCheckResult
 	if err := sqlDB.PingContext(pingCtx); err != nil && err != sql.ErrConnDone {
 		return failedCheck("database", start, err.Error())
 	}
-	return okCheck("database", start, "database connection is ready")
+	stats := sqlDB.Stats()
+	res := okCheck("database", start, "database connection is ready")
+	res.Details = map[string]interface{}{
+		"max_open_connections": stats.MaxOpenConnections,
+		"open_connections":     stats.OpenConnections,
+		"in_use":               stats.InUse,
+		"idle":                 stats.Idle,
+		"wait_count":           stats.WaitCount,
+	}
+	return res
 }
 
 func (h *HealthChecker) checkRedis(ctx context.Context) DependencyCheckResult {

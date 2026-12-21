@@ -20,10 +20,10 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 
-	"github.com/yourusername/kor-assetforge/apperrors"
-	"github.com/yourusername/kor-assetforge/config"
-	"github.com/yourusername/kor-assetforge/models"
-	"github.com/yourusername/kor-assetforge/services"
+	"github.com/parkerwinner/kor-AssetForge/apperrors"
+	"github.com/parkerwinner/kor-AssetForge/config"
+	"github.com/parkerwinner/kor-AssetForge/models"
+	"github.com/parkerwinner/kor-AssetForge/services"
 )
 
 // AuthConfig holds authentication configuration

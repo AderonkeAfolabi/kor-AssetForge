@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/yourusername/kor-assetforge/constants"
+	"github.com/parkerwinner/kor-AssetForge/constants"
 )
 
 func TestLoadBatchConfig_Defaults(t *testing.T) {

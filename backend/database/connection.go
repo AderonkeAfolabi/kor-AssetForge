@@ -18,7 +18,7 @@ import (
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 
-	"github.com/yourusername/kor-assetforge/config"
+	"github.com/parkerwinner/kor-AssetForge/config"
 )
 
 // LagProbe measures replication lag for a replica. Implementations return the

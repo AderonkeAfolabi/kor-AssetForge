@@ -13,8 +13,8 @@ package services
 import (
 	"context"
 
-	"github.com/yourusername/kor-assetforge/metrics"
-	"github.com/yourusername/kor-assetforge/middleware"
+	"github.com/parkerwinner/kor-AssetForge/metrics"
+	"github.com/parkerwinner/kor-AssetForge/middleware"
 )
 
 // AnalyticsTracker records business KPIs. Stateless — share one instance.

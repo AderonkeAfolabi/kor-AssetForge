@@ -27,6 +27,8 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
+          # Match Go 1.23.0 requirement specified in backend/go.mod
+          go-version: '1.23'
       - name: Install deps
         run: |
           cd backend
@@ -64,7 +66,6 @@ jobs:
   test-contracts:
     name: Build & Test Contracts
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - name: Install Rust
@@ -72,10 +73,11 @@ jobs:
         with:
           toolchain: 1.81.0
           targets: wasm32-unknown-unknown
-      - name: Run contract tests
+      - name: Build & test contracts
         run: |
           cd contracts
           cargo test
+          cargo build --target wasm32-unknown-unknown --release
 
   sql-safety:
     name: SQL Safety
@@ -136,8 +138,7 @@ jobs:
   e2e-frontend:
     name: Frontend E2E
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    continue-on-error: true
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Setup Node
@@ -165,7 +166,7 @@ jobs:
           npm run build
 
       - name: Run E2E tests
-        timeout-minutes: 15
+        timeout-minutes: 8
         env:
           PORT: 3000
           CI: 'true'
@@ -180,6 +181,14 @@ jobs:
         with:
           name: playwright-report
           path: frontend/playwright-report
+          if-no-files-found: ignore
+
+      - name: Upload Playwright failure traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: frontend/test-results
           if-no-files-found: ignore
 
   mobile-lint:
@@ -200,15 +209,97 @@ jobs:
       - name: Run lint
         run: |
           cd mobile
-          npm run lint || true
+          npm run lint
+
+  performance:
+    name: Performance Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+
+      - name: Run backend API benchmark tests
+        working-directory: backend
+        run: go test ./tests/performance -run TestAPIBenchmark -v
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'frontend/package-lock.json'
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8080
+        run: npm run build
+
+      - name: Check frontend bundle size
+        working-directory: frontend
+        run: npm run perf:size
+
+      - name: Upload performance config artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-performance-artifacts
+          path: |
+            frontend/.next/analyze
+            frontend/.lighthouseci
+          if-no-files-found: ignore
 
   codeql:
     name: CodeQL Analysis
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
         with:
-          languages: go, javascript, typescript
-      - uses: github/codeql-action/autobuild@v3
-      - uses: github/codeql-action/analyze@v3
+          go-version: '1.23'
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'frontend/package-lock.json'
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: go, javascript-typescript
+          config-file: ./.github/codeql/codeql-config.yml
+
+      - name: Build Go backend
+        working-directory: backend
+        run: |
+          go mod download
+          go build ./...
+
+      - name: Build Next.js frontend
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8080
+        run: |
+          npm ci
+          npm run build
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:multi"

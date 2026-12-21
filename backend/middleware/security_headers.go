@@ -2,7 +2,7 @@ package middleware
 
 import (
 	"github.com/gin-gonic/gin"
-	"github.com/yourusername/kor-assetforge/config"
+	"github.com/parkerwinner/kor-AssetForge/config"
 )
 
 // SecurityHeaders adds headers that prevent common browser-side attacks.

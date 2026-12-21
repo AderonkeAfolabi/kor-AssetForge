@@ -9,7 +9,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/yourusername/kor-assetforge/migrations"
+	"github.com/parkerwinner/kor-AssetForge/migrations"
 )
 
 // getTestDB connects to the test database specified by SQL_TEST_DATABASE_URL or DATABASE_URL.

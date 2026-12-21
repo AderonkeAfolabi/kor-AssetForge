@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/yourusername/kor-assetforge/services/cache"
+	"github.com/parkerwinner/kor-AssetForge/services/cache"
 )
 
 // ResilientCacheMiddleware provides HTTP response caching with graceful degradation.

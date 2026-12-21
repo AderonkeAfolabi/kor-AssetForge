@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
-	"github.com/yourusername/kor-assetforge/services"
-	"github.com/yourusername/kor-assetforge/utils"
+	"github.com/parkerwinner/kor-AssetForge/services"
+	"github.com/parkerwinner/kor-AssetForge/utils"
 	"gorm.io/gorm"
 )
 

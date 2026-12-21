@@ -1,4 +1,4 @@
-module github.com/yourusername/kor-assetforge
+module github.com/parkerwinner/kor-AssetForge
 
 go 1.23.0
 

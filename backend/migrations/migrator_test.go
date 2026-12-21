@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
-	"github.com/yourusername/kor-assetforge/migrations"
+	"github.com/parkerwinner/kor-AssetForge/migrations"
 )
 
 // openTestDB connects to the test database from DATABASE_URL env.

@@ -12,20 +12,20 @@ import (
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 	"github.com/ulule/limiter/v3"
-	"github.com/yourusername/kor-assetforge/config"
-	"github.com/yourusername/kor-assetforge/constants"
-	_ "github.com/yourusername/kor-assetforge/docs"
-	"github.com/yourusername/kor-assetforge/handlers"
-	"github.com/yourusername/kor-assetforge/handlers/auth"
-	handlersv2 "github.com/yourusername/kor-assetforge/handlers/v2"
-	versionhandler "github.com/yourusername/kor-assetforge/handlers/version"
-	"github.com/yourusername/kor-assetforge/handlers/webhooks"
-	"github.com/yourusername/kor-assetforge/middleware"
-	"github.com/yourusername/kor-assetforge/models"
-	"github.com/yourusername/kor-assetforge/monitoring"
-	"github.com/yourusername/kor-assetforge/services"
-	"github.com/yourusername/kor-assetforge/utils"
-	"github.com/yourusername/kor-assetforge/validator"
+	"github.com/parkerwinner/kor-AssetForge/config"
+	"github.com/parkerwinner/kor-AssetForge/constants"
+	_ "github.com/parkerwinner/kor-AssetForge/docs"
+	"github.com/parkerwinner/kor-AssetForge/handlers"
+	"github.com/parkerwinner/kor-AssetForge/handlers/auth"
+	handlersv2 "github.com/parkerwinner/kor-AssetForge/handlers/v2"
+	versionhandler "github.com/parkerwinner/kor-AssetForge/handlers/version"
+	"github.com/parkerwinner/kor-AssetForge/handlers/webhooks"
+	"github.com/parkerwinner/kor-AssetForge/middleware"
+	"github.com/parkerwinner/kor-AssetForge/models"
+	"github.com/parkerwinner/kor-AssetForge/monitoring"
+	"github.com/parkerwinner/kor-AssetForge/services"
+	"github.com/parkerwinner/kor-AssetForge/utils"
+	"github.com/parkerwinner/kor-AssetForge/validator"
 	"golang.org/x/time/rate"
 )
 
@@ -93,11 +93,12 @@ func main() {
 	go cacheManager.Warm(context.Background(), config.WarmCacheEntries(db))
 
 	// Initialize Redis-backed rate limiter (optional)
+	apiRateConfig := config.LoadAPIRateLimitConfig()
 	var rateLimiterMiddleware gin.HandlerFunc
 	if redisClient != nil {
 		rl, err := handlers.NewRateLimiter(redisClient, limiter.Rate{
 			Period: time.Minute,
-			Limit:  100,
+			Limit:  int64(apiRateConfig.RequestsPerMinute),
 		})
 		if err != nil {
 			log.Printf("Warning: Failed to initialize rate limiter: %v", err)
@@ -154,6 +155,7 @@ func main() {
 		handlers.BusinessMetricsMiddleware(nil),
 		middleware.RequestSizeLimiter(constants.DefaultRequestSize),
 		middleware.SecurityHeaders(config.LoadSecurityHeadersConfig()),
+		middleware.CORS(config.LoadCORSConfig()),
 		middleware.RequireJSON(),
 		middleware.RateLimit(constants.GlobalRateLimit, constants.GlobalRateLimitWindowMinutes*time.Minute),
 		middleware.CSRFProtection(os.Getenv("CSRF_SECRET")),
@@ -187,6 +189,9 @@ func main() {
 	// API v1 routes (deprecated — Deprecation + Sunset headers injected on all responses)
 	v1 := router.Group("/api/v1")
 	v1.Use(middleware.DeprecationWarning())
+	if rateLimiterMiddleware != nil {
+		v1.Use(rateLimiterMiddleware)
+	}
 	{
 		// Authentication routes (public)
 		authGroup := v1.Group("/auth")
@@ -645,6 +650,9 @@ func main() {
 
 	// API v2 routes (#124)
 	v2 := router.Group("/api/v2")
+	if rateLimiterMiddleware != nil {
+		v2.Use(rateLimiterMiddleware)
+	}
 	{
 		v2AssetsHandler := handlersv2.NewAssetsHandler(db)
 		v2.GET("/assets", v2AssetsHandler.ListAssets)

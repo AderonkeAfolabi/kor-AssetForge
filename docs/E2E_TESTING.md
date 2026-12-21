@@ -84,6 +84,6 @@ npx playwright test e2e/home.spec.ts --debug
 ## 4. CI Workflow Integration
 
 Playwright tests run in `.github/workflows/ci.yml` under the `e2e-frontend` job.
-- Job timeout is capped at **25 minutes**.
-- Test run step timeout is set to **15 minutes**.
-- Playwright HTML reports and failure traces are automatically saved and uploaded as GitHub Actions artifacts upon completion.
+- Job timeout is capped at **10 minutes**.
+- Test run step timeout is set to **8 minutes**.
+- Playwright HTML reports and failure traces (`frontend/test-results`) are automatically saved and uploaded as GitHub Actions artifacts upon completion/failure.

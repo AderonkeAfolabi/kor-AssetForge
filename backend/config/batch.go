@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/yourusername/kor-assetforge/constants"
+	"github.com/parkerwinner/kor-AssetForge/constants"
 )
 
 // BatchConfig holds configuration for batch processing, validation, and retry logic.

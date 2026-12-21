@@ -10,7 +10,7 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/joho/godotenv"
-	"github.com/yourusername/kor-assetforge/migrations"
+	"github.com/parkerwinner/kor-AssetForge/migrations"
 )
 
 func main() {

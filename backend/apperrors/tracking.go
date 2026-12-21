@@ -10,7 +10,7 @@ package apperrors
 
 import (
 	"github.com/gin-gonic/gin"
-	"github.com/yourusername/kor-assetforge/metrics"
+	"github.com/parkerwinner/kor-AssetForge/metrics"
 )
 
 // endpointOf returns a low-cardinality endpoint label for metrics.
