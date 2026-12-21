@@ -166,9 +166,9 @@ cargo test --lib distribution
 ## Future Enhancements
 
 Potential improvements:
-- Automated snapshot scheduling
-- Multi-asset distribution support
-- Claim deadline enforcement
-- Vesting schedules for dividends
-- Delegated claiming
-- Off-chain claim aggregation for gas optimization
+- Automated snapshot scheduling.
+- Multi-asset distribution support.
+- Claim deadline enforcement.
+- Vesting schedules for dividends.
+- Delegated claiming.
+- Off-chain claim aggregation for gas optimization.
