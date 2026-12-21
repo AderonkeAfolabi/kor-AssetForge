@@ -12,7 +12,7 @@ kor-AssetForge enables fractional ownership of real-world assets like real estat
 ## Tech Stack
 
 - **Smart Contracts**: Rust + Soroban SDK (Stellar)
-- **Backend**: Go 1.21+ with Gin framework
+- **Backend**: Go 1.23+ with Gin framework
 - **Database**: PostgreSQL with GORM
 - **Blockchain**: Stellar Testnet/Futurenet
 - **Containerization**: Docker & Docker Compose
@@ -32,8 +32,8 @@ kor-AssetForge enables fractional ownership of real-world assets like real estat
 
 ### Prerequisites
 
-- Rust 1.70+ and Cargo
-- Go 1.21+
+- Rust 1.81.0+ and Cargo (with `wasm32-unknown-unknown` target)
+- Go 1.23+
 - Docker and Docker Compose
 - Stellar CLI (soroban-cli)
 - Git
