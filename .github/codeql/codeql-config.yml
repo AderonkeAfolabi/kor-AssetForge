@@ -1,0 +1,13 @@
+name: "CodeQL Config"
+
+paths-ignore:
+  - "**/*_test.go"
+  - "**/*.test.ts"
+  - "**/*.test.tsx"
+  - "**/*.spec.ts"
+  - "**/*.spec.tsx"
+  - "backend/tests/**"
+  - "frontend/e2e/**"
+  - "frontend/.next/**"
+  - "contracts/target/**"
+  - "**/node_modules/**"

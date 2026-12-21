@@ -67,6 +67,13 @@ Against a custom target:
 PERF_BASE_URL=http://staging:8080 go test ./tests/performance/... -v
 ```
 
+## CI Performance Budgets
+
+In addition to the nightly regression suite, pull requests are validated against:
+- **Backend API Benchmark**: p95 latency `< 200ms` (`backend/tests/performance/api_benchmark_test.go`).
+- **Frontend Bundle Size**: `< 300KB` gzipped (`frontend/package.json` `size-limit` config).
+- **Lighthouse CI**: Performance score `> 90` (`frontend/lighthouserc.js`).
+
 ## Nightly pipeline
 
 The nightly workflow:
