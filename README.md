@@ -128,7 +128,7 @@ go test ./...
 - Validate all user inputs
 - Implement rate limiting on APIs
 - Use HTTPS in production
-- Regular security audits for smart contracts
+- Frequent security audits for smart contracts
 
 ## Contributing
 
