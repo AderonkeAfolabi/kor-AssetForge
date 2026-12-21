@@ -42,12 +42,25 @@ func CleanDatabase(db *gorm.DB) error {
 
 	if dialName == "postgres" {
 		// PostgreSQL: TRUNCATE CASCADE with restart identity for fast and clean wipe
-		quoted := make([]string, len(tables))
-		for i, t := range tables {
-			quoted[i] = fmt.Sprintf(`"%s"`, t)
-		}
-		stmt := fmt.Sprintf("TRUNCATE TABLE %s RESTART IDENTITY CASCADE;", strings.Join(quoted, ", "))
-		return db.Exec(stmt).Error
+		return db.Exec(`TRUNCATE TABLE
+			"webhook_delivery_logs",
+			"webhook_subscriptions",
+			"audit_logs",
+			"login_attempts",
+			"sessions",
+			"kyc_records",
+			"beneficial_owners",
+			"user_activities",
+			"user_preferences",
+			"disputes",
+			"approvals",
+			"transactions",
+			"payments",
+			"stakings",
+			"listings",
+			"assets",
+			"users"
+		RESTART IDENTITY CASCADE;`).Error
 	}
 
 	// SQLite / In-memory: disable foreign keys, delete all records, re-enable foreign keys
@@ -56,8 +69,27 @@ func CleanDatabase(db *gorm.DB) error {
 	}
 	defer db.Exec("PRAGMA foreign_keys = ON;")
 
-	for _, table := range tables {
-		if err := db.Exec(fmt.Sprintf("DELETE FROM %s;", table)).Error; err != nil {
+	deleteStmts := []string{
+		"DELETE FROM webhook_delivery_logs;",
+		"DELETE FROM webhook_subscriptions;",
+		"DELETE FROM audit_logs;",
+		"DELETE FROM login_attempts;",
+		"DELETE FROM sessions;",
+		"DELETE FROM kyc_records;",
+		"DELETE FROM beneficial_owners;",
+		"DELETE FROM user_activities;",
+		"DELETE FROM user_preferences;",
+		"DELETE FROM disputes;",
+		"DELETE FROM approvals;",
+		"DELETE FROM transactions;",
+		"DELETE FROM payments;",
+		"DELETE FROM stakings;",
+		"DELETE FROM listings;",
+		"DELETE FROM assets;",
+		"DELETE FROM users;",
+	}
+	for _, stmt := range deleteStmts {
+		if err := db.Exec(stmt).Error; err != nil {
 			// Table might not exist in auto-migrated schema, ignore if missing
 			continue
 		}

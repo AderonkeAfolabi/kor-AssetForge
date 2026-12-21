@@ -129,6 +129,13 @@ func NewForbiddenError(message string) *AppError {
 	return New(CodeForbidden, message, http.StatusForbidden)
 }
 
+func NewRateLimitExceededError(message string) *AppError {
+	if message == "" {
+		message = "Rate limit exceeded"
+	}
+	return New(CodeTooManyRequests, message, http.StatusTooManyRequests)
+}
+
 func NewConflictError(message string) *AppError {
 	return New(CodeConflict, message, http.StatusConflict)
 }

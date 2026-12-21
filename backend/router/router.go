@@ -59,11 +59,12 @@ func SetupRouter(db *gorm.DB) *gin.Engine {
 	}
 
 	// Initialize Redis-backed rate limiter (optional)
+	apiRateConfig := config.LoadAPIRateLimitConfig()
 	var rateLimiterMiddleware gin.HandlerFunc
 	if redisClient != nil {
 		rl, err := handlers.NewRateLimiter(redisClient, limiter.Rate{
 			Period: time.Minute,
-			Limit:  100,
+			Limit:  int64(apiRateConfig.RequestsPerMinute),
 		})
 		if err != nil {
 			log.Printf("Warning: Failed to initialize rate limiter: %v", err)
@@ -71,7 +72,6 @@ func SetupRouter(db *gorm.DB) *gin.Engine {
 			rateLimiterMiddleware = rl.Middleware()
 		}
 	}
-	_ = rateLimiterMiddleware // available for use on individual routes if needed
 
 	// Setup authentication
 	authConfig := &auth.AuthConfig{
@@ -103,6 +103,7 @@ func SetupRouter(db *gorm.DB) *gin.Engine {
 		handlers.GlobalErrorHandler(),
 		middleware.RequestSizeLimiter(2<<20),
 		middleware.SecurityHeaders(config.LoadSecurityHeadersConfig()),
+		middleware.CORS(config.LoadCORSConfig()),
 		middleware.RequireJSON(),
 		middleware.RateLimit(20, time.Minute),
 		middleware.CSRFProtection(os.Getenv("CSRF_SECRET")),
@@ -128,6 +129,9 @@ func SetupRouter(db *gorm.DB) *gin.Engine {
 	// API v1 routes
 	v1 := router.Group("/api/v1")
 	v1.Use(middleware.DeprecationWarning())
+	if rateLimiterMiddleware != nil {
+		v1.Use(rateLimiterMiddleware)
+	}
 	{
 		// Authentication routes (public)
 		authGroup := v1.Group("/auth")
@@ -408,6 +412,9 @@ func SetupRouter(db *gorm.DB) *gin.Engine {
 
 	// API v2 routes
 	v2 := router.Group("/api/v2")
+	if rateLimiterMiddleware != nil {
+		v2.Use(rateLimiterMiddleware)
+	}
 	{
 		v2AssetsHandler := handlersv2.NewAssetsHandler(db)
 		v2.GET("/assets", v2AssetsHandler.ListAssets)

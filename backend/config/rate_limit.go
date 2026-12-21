@@ -50,3 +50,15 @@ func LoadWSRateLimitConfig() WSRateLimitConfig {
 		Burst:             envInt("WS_RATE_LIMIT_BURST", 40),
 	}
 }
+
+// APIRateLimitConfig controls distributed Redis-backed API rate limiting.
+type APIRateLimitConfig struct {
+	RequestsPerMinute int
+}
+
+// LoadAPIRateLimitConfig reads general API rate limit settings from the environment.
+func LoadAPIRateLimitConfig() APIRateLimitConfig {
+	return APIRateLimitConfig{
+		RequestsPerMinute: envInt("RATE_LIMIT_REQUESTS_PER_MINUTE", 100),
+	}
+}

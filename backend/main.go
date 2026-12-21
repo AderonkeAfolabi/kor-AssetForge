@@ -93,11 +93,12 @@ func main() {
 	go cacheManager.Warm(context.Background(), config.WarmCacheEntries(db))
 
 	// Initialize Redis-backed rate limiter (optional)
+	apiRateConfig := config.LoadAPIRateLimitConfig()
 	var rateLimiterMiddleware gin.HandlerFunc
 	if redisClient != nil {
 		rl, err := handlers.NewRateLimiter(redisClient, limiter.Rate{
 			Period: time.Minute,
-			Limit:  100,
+			Limit:  int64(apiRateConfig.RequestsPerMinute),
 		})
 		if err != nil {
 			log.Printf("Warning: Failed to initialize rate limiter: %v", err)
@@ -154,6 +155,7 @@ func main() {
 		handlers.BusinessMetricsMiddleware(nil),
 		middleware.RequestSizeLimiter(constants.DefaultRequestSize),
 		middleware.SecurityHeaders(config.LoadSecurityHeadersConfig()),
+		middleware.CORS(config.LoadCORSConfig()),
 		middleware.RequireJSON(),
 		middleware.RateLimit(constants.GlobalRateLimit, constants.GlobalRateLimitWindowMinutes*time.Minute),
 		middleware.CSRFProtection(os.Getenv("CSRF_SECRET")),
@@ -187,6 +189,9 @@ func main() {
 	// API v1 routes (deprecated — Deprecation + Sunset headers injected on all responses)
 	v1 := router.Group("/api/v1")
 	v1.Use(middleware.DeprecationWarning())
+	if rateLimiterMiddleware != nil {
+		v1.Use(rateLimiterMiddleware)
+	}
 	{
 		// Authentication routes (public)
 		authGroup := v1.Group("/auth")
@@ -645,6 +650,9 @@ func main() {
 
 	// API v2 routes (#124)
 	v2 := router.Group("/api/v2")
+	if rateLimiterMiddleware != nil {
+		v2.Use(rateLimiterMiddleware)
+	}
 	{
 		v2AssetsHandler := handlersv2.NewAssetsHandler(db)
 		v2.GET("/assets", v2AssetsHandler.ListAssets)
