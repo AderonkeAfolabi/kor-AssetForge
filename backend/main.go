@@ -3,15 +3,12 @@ package main
 import (
 	"context"
 	"log"
+	"net/http"
 	"os"
 	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
-	"github.com/prometheus/client_golang/prometheus/promhttp"
-	swaggerFiles "github.com/swaggo/files"
-	ginSwagger "github.com/swaggo/gin-swagger"
-	"github.com/ulule/limiter/v3"
 	"github.com/parkerwinner/kor-AssetForge/config"
 	"github.com/parkerwinner/kor-AssetForge/constants"
 	"github.com/parkerwinner/kor-AssetForge/database"
@@ -27,6 +24,10 @@ import (
 	"github.com/parkerwinner/kor-AssetForge/services"
 	"github.com/parkerwinner/kor-AssetForge/utils"
 	"github.com/parkerwinner/kor-AssetForge/validator"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
+	"github.com/ulule/limiter/v3"
 	"golang.org/x/time/rate"
 )
 
@@ -164,7 +165,7 @@ func main() {
 		middleware.RequireJSON(),
 		middleware.RateLimit(constants.GlobalRateLimit, constants.GlobalRateLimitWindowMinutes*time.Minute),
 		middleware.CSRFProtection(os.Getenv("CSRF_SECRET")),
-		middleware.VersionFromPath(), // attach api_version to every request context (#124)
+		middleware.VersionFromPath(),         // attach api_version to every request context (#124)
 		middleware.EnforcePaginationLimits(), // reject oversized page sizes (#302)
 		middleware.AuditMiddleware(auditService),
 	)
@@ -720,8 +721,17 @@ func main() {
 	}
 
 	log.Printf("Starting server on port %s", port)
-	if err := r.Run(":" + port); err != nil {
+	// Explicit timeouts (#484): Gin's default Run() uses http.Server zero
+	// values, i.e. no read/write/idle timeout, so a slow or stalled client
+	// can hold a connection (and its goroutine/DB conn) open indefinitely.
+	srv := &http.Server{
+		Addr:         ":" + port,
+		Handler:      r,
+		ReadTimeout:  30 * time.Second,
+		WriteTimeout: 60 * time.Second,
+		IdleTimeout:  120 * time.Second,
+	}
+	if err := srv.ListenAndServe(); err != nil {
 		log.Fatalf("Failed to start server: %v", err)
 	}
 }
-
