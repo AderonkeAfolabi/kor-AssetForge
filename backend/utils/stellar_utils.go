@@ -15,6 +15,7 @@ import (
 	"github.com/stellar/go/strkey"
 	"github.com/stellar/go/txnbuild"
 	"github.com/stellar/go/xdr"
+	stellarsvc "github.com/parkerwinner/kor-AssetForge/services/stellar"
 )
 
 const (
@@ -103,7 +104,12 @@ func (sc *StellarClient) ValidateAddress(address string) error {
 }
 
 // GetAccountBalance retrieves account balance
-func (sc *StellarClient) GetAccountBalance(address string) (string, error) {
+func (sc *StellarClient) GetAccountBalance(address string) (balance string, err error) {
+	start := time.Now()
+	defer func() {
+		stellarsvc.RecordOperation("get_account_balance", time.Since(start), err)
+	}()
+
 	account, err := sc.HorizonClient.AccountDetail(horizonclient.AccountRequest{
 		AccountID: address,
 	})
@@ -133,7 +139,12 @@ func (sc *StellarClient) InvokeContract(contractID string, method string, params
 // builds, simulates, signs and submits a Soroban invoke-host-function
 // transaction, then polls Stellar-RPC until the transaction is included in a
 // ledger.
-func (sc *StellarClient) InvokeContractContext(ctx context.Context, contractID string, method string, params []interface{}) (string, error) {
+func (sc *StellarClient) InvokeContractContext(ctx context.Context, contractID string, method string, params []interface{}) (hash string, err error) {
+	start := time.Now()
+	defer func() {
+		stellarsvc.RecordOperation("invoke_contract", time.Since(start), err)
+	}()
+
 	if sc.RPCClient == nil {
 		return "", fmt.Errorf("soroban RPC client is not configured")
 	}

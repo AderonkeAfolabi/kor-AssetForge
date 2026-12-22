@@ -14,6 +14,7 @@ import (
 	"github.com/ulule/limiter/v3"
 	"github.com/parkerwinner/kor-AssetForge/config"
 	"github.com/parkerwinner/kor-AssetForge/constants"
+	"github.com/parkerwinner/kor-AssetForge/database"
 	_ "github.com/parkerwinner/kor-AssetForge/docs"
 	"github.com/parkerwinner/kor-AssetForge/handlers"
 	"github.com/parkerwinner/kor-AssetForge/handlers/auth"
@@ -61,6 +62,9 @@ func main() {
 	db, err := config.InitDB()
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
+	}
+	if err := database.RegisterQueryMetrics(db); err != nil {
+		log.Printf("Warning: failed to register database metrics callbacks: %v", err)
 	}
 	if poolMetrics, err := monitoring.NewDBPoolMetrics(db); err != nil {
 		log.Printf("Warning: database pool metrics unavailable: %v", err)
@@ -152,6 +156,7 @@ func main() {
 		middleware.DetectLanguage(), // resolve request language for i18n (#185)
 		handlers.GlobalErrorHandler(),
 		handlers.MetricsMiddleware(),
+		middleware.PrometheusMetrics(),
 		handlers.BusinessMetricsMiddleware(nil),
 		middleware.RequestSizeLimiter(constants.DefaultRequestSize),
 		middleware.SecurityHeaders(config.LoadSecurityHeadersConfig()),

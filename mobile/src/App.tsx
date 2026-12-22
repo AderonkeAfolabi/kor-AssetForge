@@ -19,6 +19,9 @@ import ProfileScreen from './screens/profile/ProfileScreen';
 import { useAuthStore } from './store/authStore';
 import { useBiometrics } from './hooks/useBiometrics';
 
+// Deep linking
+import { linking } from './navigation/linking';
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -161,7 +164,7 @@ export default function App() {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer linking={linking}>
       {isAuthenticated ? <AppTabs /> : <AuthStack />}
     </NavigationContainer>
   );

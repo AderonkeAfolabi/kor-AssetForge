@@ -1,0 +1,20 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "TEAMID.com.korassetforge.mobile",
+        "paths": [
+          "/asset/*",
+          "/marketplace",
+          "/trade/*",
+          "/portfolio",
+          "/wallet",
+          "/profile",
+          "/login",
+          "/register"
+        ]
+      }
+    ]
+  }
+}

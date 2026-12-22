@@ -2,6 +2,7 @@
 
 pub mod access_control;
 pub mod asset_token;
+pub mod compliance;
 pub mod asset_bundle;
 pub mod auction;
 pub mod bridge_security;

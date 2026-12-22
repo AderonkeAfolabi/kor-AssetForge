@@ -2,8 +2,8 @@
 
 import { useEffect } from "react"
 import Link from "next/link"
-import { AlertTriangle, RefreshCw, Home } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { AlertTriangle, RefreshCw, Home, MessageSquareWarning } from "lucide-react"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -12,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { reportError } from "@/lib/error-reporting"
+import { getErrorReportUrl } from "@/lib/error-tracking"
 
 /**
  * Props passed by the Next.js App Router to `error.tsx` / `global-error.tsx`
@@ -87,7 +88,7 @@ export function ErrorFallback({
               )}
             </div>
           )}
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             {recover && (
               <Button onClick={() => recover()}>
                 <RefreshCw className="mr-2 h-4 w-4" />
@@ -100,6 +101,15 @@ export function ErrorFallback({
                 Go Home
               </Button>
             </Link>
+            <a
+              href={getErrorReportUrl(error)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ variant: "outline" })}
+            >
+              <MessageSquareWarning className="mr-2 h-4 w-4" />
+              Report Issue
+            </a>
           </div>
         </CardContent>
       </Card>

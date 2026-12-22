@@ -1,3 +1,5 @@
+import { trackError } from "./error-tracking"
+
 export interface ErrorReport {
   message: string
   stack?: string
@@ -38,6 +40,13 @@ export function reportError(
   if (isDev) {
     console.error("[ErrorReport]", report)
   }
+
+  // Forward to console/Sentry/custom listeners.
+  trackError(err, {
+    componentStack,
+    url: report.url,
+    userAgent: report.userAgent,
+  })
 
   handlers.forEach((handler) => handler(report))
 

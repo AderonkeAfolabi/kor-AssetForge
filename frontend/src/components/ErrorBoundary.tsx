@@ -1,10 +1,11 @@
 "use client"
 
 import { Component, type ErrorInfo, type ReactNode } from "react"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { reportError } from "@/lib/error-reporting"
-import { AlertTriangle, RefreshCw, Home } from "lucide-react"
+import { getErrorReportUrl, initErrorTracking } from "@/lib/error-tracking"
+import { AlertTriangle, RefreshCw, Home, MessageSquareWarning } from "lucide-react"
 import Link from "next/link"
 
 interface ErrorBoundaryProps {
@@ -24,6 +25,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   constructor(props: ErrorBoundaryProps) {
     super(props)
     this.state = { hasError: false, error: null, errorInfo: null }
+  }
+
+  componentDidMount(): void {
+    initErrorTracking()
   }
 
   static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
@@ -87,7 +92,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                   )}
                 </div>
               )}
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <Button onClick={this.handleRetry}>
                   <RefreshCw className="mr-2 h-4 w-4" />
                   Try Again
@@ -98,6 +103,17 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                     Go Home
                   </Button>
                 </Link>
+                <a
+                  href={getErrorReportUrl(this.state.error, {
+                    componentStack: this.state.errorInfo?.componentStack ?? undefined,
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonVariants({ variant: "outline" })}
+                >
+                  <MessageSquareWarning className="mr-2 h-4 w-4" />
+                  Report Issue
+                </a>
               </div>
             </CardContent>
           </Card>

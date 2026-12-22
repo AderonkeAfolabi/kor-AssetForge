@@ -2,6 +2,7 @@ use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, Address, Bytes, BytesN, Env, String, Symbol, Vec,
 };
 
+use crate::compliance;
 use crate::emergency_control::{EmergencyControlClient, PauseScope};
 
 
@@ -499,6 +500,7 @@ impl AssetToken {
 
         if let Some(owners) = initial_owners {
             for (owner_addr, share_count) in owners.iter() {
+                compliance::require_account_allowed(&env, &owner_addr);
                 total_distributed += share_count;
                 assert!(total_distributed <= fractions, "exceeds fractions");
                 let balance = (share_count as i128).checked_mul(unit_value).unwrap();
@@ -525,6 +527,9 @@ impl AssetToken {
 
         let ec_client = EmergencyControlClient::new(&env, &emergency_control_id);
         ec_client.require_not_paused(&asset_id, &PauseScope::Minting);
+
+        // Compliance: minting to a restricted account is not allowed
+        compliance::require_account_allowed(&env, &to);
 
         let mut balance = Self::balance(env.clone(), to.clone());
         balance = balance.checked_add(amount).unwrap();
@@ -568,6 +573,9 @@ impl AssetToken {
         from.require_auth();
         let ec_client = EmergencyControlClient::new(&env, &emergency_control_id);
         ec_client.require_not_paused(&asset_id, &PauseScope::Transfers);
+
+        // Compliance: enforce whitelist/blacklist/freeze transfer restrictions
+        compliance::require_transfer_allowed(&env, &from, &to);
 
         let mut from_balance = Self::balance(env.clone(), from.clone());
         if from_balance < amount {
@@ -631,6 +639,8 @@ impl AssetToken {
         let mut total_gas_saved: i128 = 0;
         for i in 0..transfers.len() {
             let entry = transfers.get(i).unwrap();
+            // Compliance: every recipient in the batch must be allowed
+            compliance::require_transfer_allowed(&env, &from, &entry.to);
             let mut to_balance = Self::balance(env.clone(), entry.to.clone());
             to_balance = to_balance.checked_add(entry.amount).unwrap();
             env.storage().persistent().set(&DataKey::Balance(entry.to.clone()), &to_balance);
@@ -712,6 +722,88 @@ impl AssetToken {
 
     pub fn is_exempt(env: Env, account: Address) -> bool {
         env.storage().persistent().get(&DataKey::ExemptFromLimit(account)).unwrap_or(false)
+    }
+
+    // Compliance: whitelist/blacklist transfer restrictions (issue #478)
+    // -----------------------------------------------------------------------
+
+    /// Enable or disable whitelist enforcement for transfers and mints.
+    /// Requires the admin or configured multi-sig contract.
+    pub fn set_whitelist_enforcement(env: Env, caller: Address, enabled: bool) {
+        caller.require_auth();
+        Self::require_admin_or_multisig(&env, &caller);
+        compliance::set_whitelist_enabled(&env, enabled);
+        env.events().publish((Symbol::new(&env, "whitelist_enforcement_set"), caller), enabled);
+    }
+
+    pub fn is_whitelist_enforcement_enabled(env: Env) -> bool {
+        compliance::is_whitelist_enabled(&env)
+    }
+
+    /// Add an account to the compliance whitelist.
+    pub fn add_to_whitelist(env: Env, caller: Address, account: Address) {
+        caller.require_auth();
+        Self::require_admin_or_multisig(&env, &caller);
+        assert!(!compliance::is_blacklisted(&env, &account), "account blacklisted");
+        assert!(!compliance::is_frozen(&env, &account), "account frozen");
+        compliance::set_whitelisted(&env, &account, true);
+        env.events().publish((Symbol::new(&env, "whitelist_added"), caller), account);
+    }
+
+    /// Remove an account from the compliance whitelist.
+    pub fn remove_from_whitelist(env: Env, caller: Address, account: Address) {
+        caller.require_auth();
+        Self::require_admin_or_multisig(&env, &caller);
+        compliance::set_whitelisted(&env, &account, false);
+        env.events().publish((Symbol::new(&env, "whitelist_removed"), caller), account);
+    }
+
+    pub fn is_whitelisted(env: Env, account: Address) -> bool {
+        compliance::is_whitelisted(&env, &account)
+    }
+
+    /// Add a sanctioned or non-compliant account to the blacklist.
+    /// Blacklisted accounts cannot send or receive tokens.
+    pub fn add_to_blacklist(env: Env, caller: Address, account: Address) {
+        caller.require_auth();
+        Self::require_admin_or_multisig(&env, &caller);
+        compliance::set_blacklisted(&env, &account, true);
+        compliance::set_whitelisted(&env, &account, false);
+        env.events().publish((Symbol::new(&env, "blacklist_added"), caller), account);
+    }
+
+    /// Remove an account from the blacklist.
+    pub fn remove_from_blacklist(env: Env, caller: Address, account: Address) {
+        caller.require_auth();
+        Self::require_admin_or_multisig(&env, &caller);
+        compliance::set_blacklisted(&env, &account, false);
+        env.events().publish((Symbol::new(&env, "blacklist_removed"), caller), account);
+    }
+
+    pub fn is_blacklisted(env: Env, account: Address) -> bool {
+        compliance::is_blacklisted(&env, &account)
+    }
+
+    /// Emergency freeze an account. Frozen accounts cannot send or receive
+    /// tokens until an administrator unfreezes them. Requires the admin or
+    /// configured multi-sig contract.
+    pub fn emergency_freeze_account(env: Env, caller: Address, account: Address) {
+        caller.require_auth();
+        Self::require_admin_or_multisig(&env, &caller);
+        compliance::set_frozen(&env, &account, true);
+        env.events().publish((Symbol::new(&env, "account_frozen"), caller), account);
+    }
+
+    /// Lift an emergency freeze on an account.
+    pub fn unfreeze_account(env: Env, caller: Address, account: Address) {
+        caller.require_auth();
+        Self::require_admin_or_multisig(&env, &caller);
+        compliance::set_frozen(&env, &account, false);
+        env.events().publish((Symbol::new(&env, "account_unfrozen"), caller), account);
+    }
+
+    pub fn is_frozen(env: Env, account: Address) -> bool {
+        compliance::is_frozen(&env, &account)
     }
 
     pub fn name(env: Env) -> String {
