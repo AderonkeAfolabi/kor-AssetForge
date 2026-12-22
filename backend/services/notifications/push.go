@@ -30,8 +30,11 @@ func NewPushService(db *gorm.DB) *PushService {
 
 // RegisterDevice upserts a device token for a user.
 func (s *PushService) RegisterDevice(userID uint, token, platform string) error {
+	if token == "" || (platform != "ios" && platform != "android") {
+		return errors.New("push notifications: invalid token or platform")
+	}
 	dt := models.DeviceToken{UserID: userID, Token: token, Platform: platform}
-	return s.db.Where(models.DeviceToken{Token: token}).
+	return s.db.Where("token = ?", token).
 		Assign(models.DeviceToken{UserID: userID, Platform: platform}).
 		FirstOrCreate(&dt).Error
 }
