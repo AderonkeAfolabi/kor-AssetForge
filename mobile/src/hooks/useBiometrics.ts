@@ -2,6 +2,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ReactNativeBiometrics from 'react-native-biometrics';
 
+// Core of #491 (Face ID / Touch ID / fingerprint gate): availability check
+// plus authenticate() with allowDeviceCredentials as the PIN/passcode
+// fallback. Already wired into App.tsx and WalletScreen.tsx for wallet-op
+// gating. Not covered here: an explicit settings enable/disable toggle and
+// persisting that preference in secure storage (acceptance criteria still
+// open), and physical-device verification (can't be done from this
+// environment).
+
 interface BiometricsHook {
   isBiometricAvailable: boolean;
   isLoading: boolean;

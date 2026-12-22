@@ -1,6 +1,9 @@
 package logger
 
-// Central structured-logging factory (issue #318).
+// Central structured-logging factory (issue #318, also closes #490: zap's
+// NewProductionConfig below already encodes JSON by default, and the two
+// remaining ad-hoc loggers in handlers/middleware.go and
+// apperrors/middleware.go already use the same ProductionConfig).
 //
 // Today zap loggers are built ad-hoc in handlers/middleware.go and
 // apperrors/middleware.go with divergent configs and no trace/request
