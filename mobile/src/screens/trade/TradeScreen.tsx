@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import api from '../../services/api';
+import { writeOrQueue } from '../../hooks/useAssets';
 
 export default function TradeScreen({ route }) {
   const { assetId } = route.params || {};
@@ -26,14 +26,23 @@ export default function TradeScreen({ route }) {
 
     setLoading(true);
     try {
-      await api.post('/trades', {
-        asset_id: assetId,
-        amount: parseFloat(amount),
-        price_per_unit: parseFloat(price),
-        type: type,
+      const { queued } = await writeOrQueue({
+        method: 'post',
+        url: '/trades',
+        data: {
+          asset_id: assetId,
+          amount: parseFloat(amount),
+          price_per_unit: parseFloat(price),
+          type: type,
+        },
       });
 
-      Alert.alert('Success', `${type.charAt(0).toUpperCase() + type.slice(1)} order placed`);
+      Alert.alert(
+        queued ? 'Queued' : 'Success',
+        queued
+          ? 'You are offline. The order will be submitted when you reconnect.'
+          : `${type.charAt(0).toUpperCase() + type.slice(1)} order placed`,
+      );
       setAmount('');
       setPrice('');
     } catch (error) {

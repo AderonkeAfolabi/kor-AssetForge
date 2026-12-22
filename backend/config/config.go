@@ -579,6 +579,7 @@ func pingWithRetry(
 func autoMigrateModels(db *gorm.DB) error {
 	return db.AutoMigrate(
 		&models.Asset{},
+		&models.AssetEvent{},
 		&models.Listing{},
 		&models.Transaction{},
 		&models.User{},
