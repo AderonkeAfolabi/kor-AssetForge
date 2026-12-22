@@ -270,6 +270,7 @@ func SetupRouter(db *gorm.DB) *gin.Engine {
 
 		// Search routes
 		searchBackend, _ := services.NewESSearchBackend(os.Getenv("ELASTICSEARCH_URL"), db)
+		assetHandler.SetSearchIndex(searchBackend)
 		searchHandler := handlers.NewSearchHandler(searchBackend)
 		v1.GET("/search/assets", searchHandler.Search)
 		v1.GET("/search/suggestions", searchHandler.Suggest)

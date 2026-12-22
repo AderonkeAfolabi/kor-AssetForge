@@ -4,6 +4,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { View, ActivityIndicator } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { QueryClient, QueryClientProvider } from 'react-query';
+import OfflineIndicator from './components/OfflineIndicator';
 
 // Screens
 import LoginScreen from './screens/auth/LoginScreen';
@@ -23,6 +25,7 @@ import { useBiometrics } from './hooks/useBiometrics';
 import { linking } from './navigation/linking';
 
 const Stack = createNativeStackNavigator();
+const queryClient = new QueryClient();
 const Tab = createBottomTabNavigator();
 
 // Auth Stack
@@ -164,8 +167,11 @@ export default function App() {
   }
 
   return (
-    <NavigationContainer linking={linking}>
-      {isAuthenticated ? <AppTabs /> : <AuthStack />}
-    </NavigationContainer>
+    <QueryClientProvider client={queryClient}>
+      <OfflineIndicator />
+      <NavigationContainer linking={linking}>
+        {isAuthenticated ? <AppTabs /> : <AuthStack />}
+      </NavigationContainer>
+    </QueryClientProvider>
   );
 }
