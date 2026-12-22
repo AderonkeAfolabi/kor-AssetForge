@@ -364,6 +364,7 @@ func main() {
 			log.Printf("Warning: Elasticsearch disabled: %v", searchErr)
 			searchBackend = services.NewDBSearchBackend(db)
 		}
+		assetHandler.SetSearchIndex(searchBackend)
 		searchHandler := handlers.NewSearchHandler(searchBackend)
 		v1.GET("/search/assets", searchHandler.Search)
 		v1.GET("/search/suggestions", searchHandler.Suggest)

@@ -36,6 +36,31 @@ type AssetHandler struct {
 	workflow             *services.WorkflowService
 	metadataService      *services.MetadataService
 	transferValidator    *services.TransferValidator
+	searchIndex          assetIndexer
+}
+
+type assetIndexer interface {
+	IndexAsset(ctx context.Context, asset *models.Asset) error
+}
+
+// SetSearchIndex makes asset writes keep the search index in sync.
+func (h *AssetHandler) SetSearchIndex(index assetIndexer) {
+	h.searchIndex = index
+}
+
+// indexAsset pushes the asset to the search index in the background; an
+// indexing failure must never fail the write that triggered it.
+func (h *AssetHandler) indexAsset(asset models.Asset) {
+	if h.searchIndex == nil {
+		return
+	}
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := h.searchIndex.IndexAsset(ctx, &asset); err != nil {
+			log.Printf("Warning: failed to index asset %d: %v", asset.ID, err)
+		}
+	}()
 }
 
 func NewAssetHandler(db *gorm.DB, stellarClient contractInvoker, redisClient *redis.Client, emailService services.EmailService, contractID string, workflow ...*services.WorkflowService) (*AssetHandler, error) {
@@ -140,6 +165,7 @@ func (h *AssetHandler) TokenizeAsset(c *gin.Context) {
 	params := []interface{}{req.Name, req.Symbol, req.TotalSupply, req.IssuerAccount}
 	txHash, err := h.stellarClient.InvokeContract(h.assetTokenContractID, "mint", params)
 	if err != nil {
+		h.indexAsset(asset)
 		c.JSON(http.StatusAccepted, gin.H{
 			"message": "Asset created in database but contract invocation failed",
 			"asset":   asset,
@@ -150,6 +176,7 @@ func (h *AssetHandler) TokenizeAsset(c *gin.Context) {
 	h.db.Model(&asset).Update("verified", true)
 	asset.Verified = true
 	middleware.SetAssetAuditState(c, nil, asset)
+	h.indexAsset(asset)
 
 	c.JSON(http.StatusCreated, gin.H{
 		"message": "Asset tokenized successfully",
@@ -524,6 +551,7 @@ func (h *AssetHandler) UpdateMetadata(c *gin.Context) {
 	}
 	c.Set("audit_asset_id", asset.ID)
 	middleware.SetAssetAuditState(c, before, asset)
+	h.indexAsset(asset)
 
 	c.JSON(http.StatusOK, gin.H{
 		"message":       "Metadata updated successfully",
@@ -606,6 +634,7 @@ func (h *AssetHandler) MakeMetadataImmutable(c *gin.Context) {
 	}
 	c.Set("audit_asset_id", asset.ID)
 	middleware.SetAssetAuditState(c, before, asset)
+	h.indexAsset(asset)
 
 	c.JSON(http.StatusOK, gin.H{
 		"message":      "Metadata is now immutable",
@@ -1265,6 +1294,7 @@ func (h *AssetHandler) RevertMetadataVersion(c *gin.Context) {
 		apperrors.AbortWithError(c, apperrors.NewInternalError("Failed to revert metadata"))
 		return
 	}
+	h.indexAsset(asset)
 
 	c.JSON(http.StatusOK, gin.H{
 		"message":       "Metadata reverted successfully",
