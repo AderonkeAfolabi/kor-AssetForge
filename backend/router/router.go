@@ -13,6 +13,7 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 	"github.com/ulule/limiter/v3"
 	"github.com/parkerwinner/kor-AssetForge/config"
+	"github.com/parkerwinner/kor-AssetForge/database"
 	_ "github.com/parkerwinner/kor-AssetForge/docs"
 	"github.com/parkerwinner/kor-AssetForge/handlers"
 	"github.com/parkerwinner/kor-AssetForge/handlers/auth"
@@ -35,6 +36,12 @@ func SetupRouter(db *gorm.DB) *gin.Engine {
 	if err != nil {
 		panic(fmt.Errorf("invalid application configuration: %w", err))
 	}
+
+	// Record database query duration and errors in Prometheus.
+	if err := database.RegisterQueryMetrics(db); err != nil {
+		log.Printf("Warning: failed to register database metrics callbacks: %v", err)
+	}
+
 	// Initialize Stellar client
 	stellarClient, err := config.InitStellarClient()
 	if err != nil {
@@ -100,6 +107,7 @@ func SetupRouter(db *gorm.DB) *gin.Engine {
 	// Use custom enhanced middleware
 	router.Use(
 		handlers.RequestLogger(),
+		middleware.PrometheusMetrics(),
 		handlers.GlobalErrorHandler(),
 		middleware.RequestSizeLimiter(2<<20),
 		middleware.SecurityHeaders(config.LoadSecurityHeadersConfig()),
