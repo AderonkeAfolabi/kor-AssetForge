@@ -59,6 +59,7 @@ type emailService struct {
 	healthChecker EmailHealthChecker
 	queue         chan *EmailMessage
 	customSenders map[config.EmailProvider]func(msg *EmailMessage) error
+	enqueue       func(msg *EmailMessage) error
 	mu            sync.RWMutex
 }
 
@@ -111,7 +112,27 @@ func (s *emailService) SetSender(provider config.EmailProvider, fn func(msg *Ema
 	s.customSenders[provider] = fn
 }
 
+// UseDeliveryQueue routes every outgoing email through enqueue (the Redis
+// job queue) instead of the in-process channel, so pending mail survives
+// restarts and failed deliveries are retried. If enqueue fails, the message
+// falls back to the in-process channel.
+func (s *emailService) UseDeliveryQueue(enqueue func(*EmailMessage) error) {
+	s.mu.Lock()
+	s.enqueue = enqueue
+	s.mu.Unlock()
+}
+
 func (s *emailService) queueEmail(msg *EmailMessage) error {
+	s.mu.RLock()
+	enqueue := s.enqueue
+	s.mu.RUnlock()
+	if enqueue != nil {
+		err := enqueue(msg)
+		if err == nil {
+			return nil
+		}
+		log.Printf("email_service: job queue unavailable, using in-process queue: %v", err)
+	}
 	select {
 	case s.queue <- msg:
 		return nil

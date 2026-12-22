@@ -4,10 +4,13 @@ import (
 	"context"
 	"log"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
+	"github.com/redis/go-redis/v9"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
@@ -21,13 +24,17 @@ import (
 	handlersv2 "github.com/parkerwinner/kor-AssetForge/handlers/v2"
 	versionhandler "github.com/parkerwinner/kor-AssetForge/handlers/version"
 	"github.com/parkerwinner/kor-AssetForge/handlers/webhooks"
+	"github.com/parkerwinner/kor-AssetForge/jobs"
+	"github.com/parkerwinner/kor-AssetForge/jobs/tasks"
 	"github.com/parkerwinner/kor-AssetForge/middleware"
 	"github.com/parkerwinner/kor-AssetForge/models"
 	"github.com/parkerwinner/kor-AssetForge/monitoring"
 	"github.com/parkerwinner/kor-AssetForge/services"
+	"github.com/parkerwinner/kor-AssetForge/services/compliance"
 	"github.com/parkerwinner/kor-AssetForge/utils"
 	"github.com/parkerwinner/kor-AssetForge/validator"
 	"golang.org/x/time/rate"
+	"gorm.io/gorm"
 )
 
 // @title kor-AssetForge API
@@ -129,6 +136,7 @@ func main() {
 		BcryptCost:           config.EnvIntOrDefault("BCRYPT_COST", 12),
 	}
 	emailService := services.NewEmailServiceFromEnv()
+	worker := startJobWorker(db, redisClient, emailService)
 	reportScheduler := services.NewReportSchedulerService(db, emailService)
 	if err := reportScheduler.Start(context.Background()); err != nil {
 		log.Printf("Warning: report scheduler failed to start: %v", err)
@@ -404,6 +412,14 @@ func main() {
 
 		// KYC / AML routes (#55)
 		kycHandler := handlers.NewKYCHandler(db, nil, emailService, nil) // nil, nil = mock KYC provider, AML provider from env
+		if worker != nil {
+			kycHandler.SetJobQueue(worker.Client)
+			jobsHandler := handlers.NewJobsHandler(worker.Inspector)
+			adminGroup.GET("/admin/jobs", jobsHandler.ListQueues)
+			adminGroup.GET("/admin/jobs/:queue/tasks", jobsHandler.ListTasks)
+			adminGroup.GET("/admin/jobs/:queue/tasks/:id", jobsHandler.GetTask)
+			adminGroup.POST("/admin/jobs/:queue/tasks/:id/run", jobsHandler.RunTask)
+		}
 		v1.POST("/kyc/submit", kycHandler.SubmitKYC)
 		v1.GET("/kyc/status", kycHandler.GetKYCStatus)
 		v1.POST("/kyc/documents", kycHandler.UploadDocument)
@@ -728,5 +744,50 @@ func main() {
 	if err := r.Run(":" + port); err != nil {
 		log.Fatalf("Failed to start server: %v", err)
 	}
+}
+
+// startJobWorker runs the Redis-backed background job worker next to the HTTP
+// server (docs/BACKGROUND_JOBS.md). Without Redis it returns nil and work runs
+// inline as before. JOB_WORKER_DISABLED=true keeps enqueueing but leaves
+// processing to a separately deployed worker.
+func startJobWorker(db *gorm.DB, redisClient *redis.Client, emailService services.FailoverEmailService) *jobs.Worker {
+	if redisClient == nil {
+		log.Printf("Background jobs disabled: Redis unavailable")
+		return nil
+	}
+	worker := jobs.NewWorker(redisClient)
+	screener := &compliance.AMLScreener{DB: db, Provider: services.NewAMLScreeningProvider(config.LoadComplianceConfig())}
+	worker.Handle(tasks.TypeAMLScreen, tasks.HandleAMLScreen(screener))
+	worker.Handle(tasks.TypeEmailDeliver, tasks.HandleEmailDeliver(emailService))
+	if queued, ok := emailService.(interface {
+		UseDeliveryQueue(func(*services.EmailMessage) error)
+	}); ok {
+		queued.UseDeliveryQueue(func(msg *services.EmailMessage) error {
+			task, err := tasks.NewEmailDeliverTask(msg)
+			if err == nil {
+				_, err = worker.Client.Enqueue(task)
+			}
+			return err
+		})
+	}
+
+	if os.Getenv("JOB_WORKER_DISABLED") == "true" {
+		log.Printf("Background job processing disabled in this process; enqueue only")
+		return worker
+	}
+	if err := worker.Start(); err != nil {
+		log.Printf("Warning: background job worker failed to start: %v", err)
+		return worker
+	}
+	go func() {
+		sig := make(chan os.Signal, 1)
+		signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
+		<-sig
+		log.Printf("Draining background jobs before exit")
+		worker.Shutdown()
+		os.Exit(0)
+	}()
+	log.Printf("Background job worker started")
+	return worker
 }
 
