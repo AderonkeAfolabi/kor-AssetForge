@@ -412,7 +412,7 @@ func CacheLockWaitTimeout() time.Duration {
 //
 // Existing public function signature is preserved.
 func InitDB() (*gorm.DB, error) {
-	dsn := os.Getenv("DATABASE_URL")
+	dsn := LoadDatabaseURL()
 
 	if dsn == "" {
 		dsn = defaultDatabaseURL
