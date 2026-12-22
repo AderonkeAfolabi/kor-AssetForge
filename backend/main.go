@@ -92,6 +92,10 @@ func main() {
 
 	// Initialize advanced cache manager (wraps Redis with L1 + metrics)
 	cacheManager := utils.NewCacheManager(redisClient)
+	if err := utils.RegisterUserCacheInvalidation(db, cacheManager); err != nil {
+		log.Printf("Warning: user cache invalidation disabled: %v", err)
+	}
+	profileCache := middleware.UserHTTPCache(cacheManager, constants.UserProfileCacheTTLMinutes*time.Minute)
 
 	// Warm common cache entries on startup
 	go cacheManager.Warm(context.Background(), config.WarmCacheEntries(db))
@@ -225,7 +229,7 @@ func main() {
 		adminGroup := protected.Group("")
 		adminGroup.Use(authMiddleware.RequireRole(models.RoleAdmin))
 		{
-			protected.GET("/profile", authHandler.GetProfile)
+			protected.GET("/profile", profileCache, authHandler.GetProfile)
 			protected.POST("/logout", authHandler.Logout)
 
 			// 2FA routes
@@ -668,7 +672,7 @@ func main() {
 		v2Protected := v2.Group("")
 		v2Protected.Use(authMiddleware.JWTAuth())
 		{
-			v2Protected.GET("/profile", authHandler.GetProfile)
+			v2Protected.GET("/profile", profileCache, authHandler.GetProfile)
 			v2Protected.POST("/logout", authHandler.Logout)
 
 			v2ReportHandler := handlers.NewReportHandler(reportScheduler)
