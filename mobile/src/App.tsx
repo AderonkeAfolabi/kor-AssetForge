@@ -17,6 +17,7 @@ import WalletScreen from './screens/wallet/WalletScreen';
 import TradeScreen from './screens/trade/TradeScreen';
 import PortfolioScreen from './screens/portfolio/PortfolioScreen';
 import ProfileScreen from './screens/profile/ProfileScreen';
+import QRScanner from './screens/QRScanner';
 
 // Store
 import { useAuthStore } from './store/authStore';
@@ -107,6 +108,20 @@ function AppTabs() {
         component={ProfileScreen}
         options={{
           title: 'Profile',
+        }}
+      />
+      <Tab.Screen
+        name="QR"
+        component={QRScanner}
+        options={{
+          title: 'QR Codes',
+          tabBarIcon: ({ focused, color, size }) => (
+            <Icon
+              name={focused ? 'qr-code' : 'qr-code-outline'}
+              size={size}
+              color={color}
+            />
+          ),
         }}
       />
     </Tab.Navigator>
