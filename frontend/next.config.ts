@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import path from "node:path";
+import "./src/env";
 
 const nextConfig: NextConfig = {
   // React 19 compiler (stable in Next.js 16). "annotation" mode only compiles
