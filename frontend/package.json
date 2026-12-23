@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "check:env": "node scripts/check-env-example.mjs",
+    "typegen": "next typegen",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "jest --passWithNoTests",
     "test:watch": "jest --watch",

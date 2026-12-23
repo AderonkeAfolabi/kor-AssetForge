@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
   reactCompiler: {
     compilationMode: "annotation",
   },
+  typescript: {
+    ignoreBuildErrors: false,
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
