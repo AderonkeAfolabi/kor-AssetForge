@@ -63,12 +63,19 @@ go mod download
 go run main.go
 ```
 
-### Deploy to Stellar Testnet
+### Deploy Smart Contracts
 
 ```bash
-chmod +x scripts/deploy_contracts.sh
-./scripts/deploy_contracts.sh
+chmod +x scripts/deploy_contracts.sh scripts/config/networks.sh
+
+# Preview deployment without executing
+STELLAR_NETWORK=testnet ./scripts/deploy_contracts.sh --dry-run
+
+# Deploy to testnet (or futurenet / mainnet)
+STELLAR_NETWORK=testnet ./scripts/deploy_contracts.sh
 ```
+
+Deployed contract IDs are saved per network in `contracts/deployed/<network>.contracts.json`. See [docs/CONTRACT_DEPLOYMENT.md](docs/CONTRACT_DEPLOYMENT.md) for full network, dry-run, and mainnet safety details.
 
 ## Project Structure
 
