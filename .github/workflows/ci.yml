@@ -53,7 +53,12 @@ jobs:
       - name: Report backend coverage
         run: |
           cd backend
-          go tool cover -func=coverage.out | tail -n 1
+          TOTAL_COVERAGE=$(go tool cover -func=coverage.out | awk '/^total:/ {gsub("%","",$3); print $3}')
+          echo "Total backend coverage: ${TOTAL_COVERAGE}%"
+          if awk "BEGIN {exit !(${TOTAL_COVERAGE} < 80.0)}"; then
+            echo "ERROR: Backend test coverage ${TOTAL_COVERAGE}% is below the 80% threshold"
+            exit 1
+          fi
 
       - name: Upload backend coverage
         if: always()
