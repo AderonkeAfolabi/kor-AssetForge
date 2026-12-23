@@ -32,6 +32,11 @@
     "react-native-push-notification": "^8.1.1",
     "react-native-vector-icons": "^10.0.0",
     "react-native-gesture-handler": "^2.14.0",
+    "react-native-camera": "^4.2.1",
+    "react-native-haptic-feedback": "^3.0.0",
+    "react-native-qrcode-svg": "^6.3.59",
+    "react-native-share": "^12.3.1",
+    "react-native-svg": "^15.16.2",
     "zustand": "^4.4.5",
     "dayjs": "^1.11.10"
   },
