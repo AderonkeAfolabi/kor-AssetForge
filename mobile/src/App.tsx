@@ -5,6 +5,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { View, ActivityIndicator } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { QueryClient, QueryClientProvider } from 'react-query';
+import SplashScreen from 'react-native-splash-screen';
 import OfflineIndicator from './components/OfflineIndicator';
 
 // Screens
@@ -146,13 +147,13 @@ export default function App() {
 
   useEffect(() => {
     const initializeApp = async () => {
-      // Initialize biometric authentication
-      await initBiometrics();
-
-      // Validate existing token
-      await validateToken();
-
-      setAppReady(true);
+      try {
+        await initBiometrics();
+        await validateToken();
+        setAppReady(true);
+      } finally {
+        SplashScreen.hide();
+      }
     };
 
     initializeApp();

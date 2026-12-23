@@ -455,6 +455,11 @@ impl AssetToken {
             env.storage().persistent().set(&DataKey::Balance(admin.clone()), &initial_supply);
         }
 
+        env.events().publish(
+            (Symbol::new(&env, "asset_created"), admin.clone()),
+            (asset.id, asset.name.clone(), asset.symbol.clone(), initial_supply),
+        );
+
         1 // asset_id
     }
 

@@ -30,6 +30,7 @@
     "ethers": "^6.9.1",
     "react-native-biometrics": "^3.0.1",
     "react-native-push-notification": "^8.1.1",
+    "react-native-splash-screen": "^3.3.0",
     "react-native-vector-icons": "^10.0.0",
     "react-native-gesture-handler": "^2.14.0",
     "zustand": "^4.4.5",
