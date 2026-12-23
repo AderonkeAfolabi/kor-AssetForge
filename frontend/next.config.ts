@@ -40,26 +40,21 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/**",
       },
-      ...(process.env.NEXT_PUBLIC_ADDITIONAL_IMAGE_DOMAINS
-        ? process.env.NEXT_PUBLIC_ADDITIONAL_IMAGE_DOMAINS.split(",").map((domain) => ({
-            protocol: "https" as const,
-            hostname: domain.trim(),
-            port: "",
-            pathname: "/**",
-          }))
-        : []),
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com",
+        port: "",
+        pathname: "/**",
+      },
     ],
   },
-  // This is the alias installed by next-intl/plugin. Keeping it explicit
-  // avoids loading the plugin's optional native message-extraction toolchain;
-  // this application uses runtime JSON catalogs and does not use extraction.
   turbopack: {
-    resolveAlias: {
-      "next-intl/config": "./src/i18n/i18n.ts",
-    },
+    root: __dirname,
   },
-  // The service worker must never be cached by the browser or a CDN, or users
-  // would keep running an old worker after a deploy.
+  output: "standalone",
+  experimental: {
+    turbopackFileSystemCacheForDev: true,
+  },
   async headers() {
     return [
       {
@@ -67,7 +62,21 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Content-Type", value: "application/javascript; charset=utf-8" },
           { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
-          { key: "Service-Worker-Allowed", value: "/" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+      {
+        source: "/manifest.webmanifest",
+        headers: [
+          { key: "Content-Type", value: "application/manifest+json; charset=utf-8" },
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+        ],
+      },
+      {
+        source: "/manifest.json",
+        headers: [
+          { key: "Content-Type", value: "application/manifest+json; charset=utf-8" },
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
         ],
       },
       {
@@ -89,6 +98,9 @@ const nextConfig: NextConfig = {
         ],
       },
     ];
+  },
+  async rewrites() {
+    return [{ source: "/offline.html", destination: "/offline" }];
   },
   webpack(config) {
     config.resolve ??= {};
