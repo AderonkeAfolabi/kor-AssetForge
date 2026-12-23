@@ -26,3 +26,15 @@ level exceeds the granter's active role.
 All upgrades and role changes should be recorded as governance actions and reviewed
 according to `CONTRACT_GOVERNANCE.md`. Emergency responders should have narrow,
 time-bounded authority.
+
+## Emergency Pause Governance
+
+`AssetToken` exposes `pause(caller)`, `unpause(caller)`, `is_paused()`,
+`set_pause_cooldown(caller, cooldown_secs)`, and `get_pause_cooldown()`:
+
+1. **Multi-sig requirement:** When `set_multisig` is configured on `AssetToken`,
+   only the multi-sig contract address can invoke `pause` or `unpause`.
+2. **Admin continuity:** Administrative compliance and recovery functions remain
+   callable while paused so incidents can be resolved before unpausing.
+3. **Unpause time-lock:** After `unpause` is executed, `pause` cannot be called
+   again until the configured cooldown (default 3600 seconds) has elapsed.

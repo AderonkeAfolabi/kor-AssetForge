@@ -115,8 +115,22 @@ jobs:
           cd frontend
           npm run lint
 
+      - name: Check frontend env schema matches .env.example
+        run: |
+          cd frontend
+          npm run check:env
+
       # Issue #421: generate Next.js 16 route types, then type-check
+      - name: Generate Next.js route types
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8080
+        run: |
+          cd frontend
+          npm run typegen
+
       - name: Run frontend type check
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8080
         run: |
           cd frontend
           npm run typecheck

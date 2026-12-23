@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import path from "node:path";
+import "./src/env";
 
 const nextConfig: NextConfig = {
   // React 19 compiler (stable in Next.js 16). "annotation" mode only compiles
@@ -8,6 +9,9 @@ const nextConfig: NextConfig = {
   // react-hooks compiler-rule violations. See docs/NEXTJS_16_MIGRATION.md.
   reactCompiler: {
     compilationMode: "annotation",
+  },
+  typescript: {
+    ignoreBuildErrors: false,
   },
   images: {
     formats: ["image/avif", "image/webp"],
