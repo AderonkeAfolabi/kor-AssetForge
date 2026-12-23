@@ -21,10 +21,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title,
         description,
         url: `/assets/${id}`,
+        images: asset.image_url
+          ? [{ url: asset.image_url, alt: title }]
+          : undefined,
       },
       twitter: {
+        card: "summary_large_image",
         title,
         description,
+        images: asset.image_url ? [asset.image_url] : undefined,
       },
     };
   } catch {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -10,16 +10,24 @@ import {
   Alert,
 } from 'react-native';
 import { writeOrQueue } from '../../hooks/useAssets';
+import { useHaptics } from '../../hooks/useHaptics';
 
 export default function TradeScreen({ route }) {
-  const { assetId } = route.params || {};
+  const { assetId, recipient: scannedRecipient } = route.params || {};
   const [amount, setAmount] = useState('');
   const [price, setPrice] = useState('');
+  const [recipient, setRecipient] = useState(scannedRecipient || '');
   const [type, setType] = useState('buy');
   const [loading, setLoading] = useState(false);
+  const haptics = useHaptics();
+
+  useEffect(() => {
+    if (scannedRecipient) setRecipient(scannedRecipient);
+  }, [scannedRecipient]);
 
   const handleTrade = async () => {
     if (!amount || !price || !assetId) {
+      haptics.trigger('notificationError');
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
@@ -34,9 +42,11 @@ export default function TradeScreen({ route }) {
           amount: parseFloat(amount),
           price_per_unit: parseFloat(price),
           type: type,
+          recipient: recipient || undefined,
         },
       });
 
+      haptics.trigger('notificationSuccess');
       Alert.alert(
         queued ? 'Queued' : 'Success',
         queued
@@ -46,6 +56,7 @@ export default function TradeScreen({ route }) {
       setAmount('');
       setPrice('');
     } catch (error) {
+      haptics.trigger('notificationError');
       Alert.alert('Error', error.response?.data?.message || 'Trade failed');
     } finally {
       setLoading(false);
@@ -87,6 +98,15 @@ export default function TradeScreen({ route }) {
       </View>
 
       <View style={styles.section}>
+        <Text style={styles.label}>Recipient Wallet (optional)</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Wallet address"
+          value={recipient}
+          onChangeText={setRecipient}
+          autoCapitalize="none"
+          editable={!loading}
+        />
         <Text style={styles.label}>Amount</Text>
         <TextInput
           style={styles.input}
