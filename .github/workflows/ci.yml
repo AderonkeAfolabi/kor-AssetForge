@@ -92,6 +92,16 @@ jobs:
       - name: Check parameterized SQL and analyzer fixtures
         run: ./scripts/check_sql_safety.sh
 
+  log-safety:
+    name: Log Safety
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for sensitive data in logging statements
+        run: |
+          chmod +x scripts/check_log_safety.sh
+          ./scripts/check_log_safety.sh
+
   build-frontend:
     name: Build Frontend
     runs-on: ubuntu-latest

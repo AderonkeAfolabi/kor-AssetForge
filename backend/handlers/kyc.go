@@ -3,7 +3,6 @@ package handlers
 import (
 	"encoding/json"
 	"fmt"
-	"log"
 	"net/http"
 	"time"
 
@@ -248,7 +247,7 @@ func (h *KYCHandler) GetKYCStatus(c *gin.Context) {
 
 		if h.emailService != nil {
 			if err := h.notifyKYCStatusChange(userID, result.Status, result.ReviewNotes); err != nil {
-				log.Printf("failed to queue KYC status update email: %v", err)
+				Logger.Warn("failed to queue KYC status update email", zap.Uint("user_id", userID), zap.Error(err))
 			}
 		}
 	}
@@ -576,7 +575,7 @@ func (h *KYCHandler) HandleKYCWebhook(c *gin.Context) {
 
 	if h.emailService != nil {
 		if err := h.notifyKYCStatusChange(record.UserID, payload.Status, payload.ReviewNotes); err != nil {
-			log.Printf("failed to queue KYC webhook status email: %v", err)
+			Logger.Warn("failed to queue KYC webhook status email", zap.Uint("user_id", record.UserID), zap.Error(err))
 		}
 	}
 
